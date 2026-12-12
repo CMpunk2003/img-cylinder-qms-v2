@@ -5,6 +5,29 @@ import AppShell from '@/components/AppShell'
 import { supabase } from '@/lib/supabase/client'
 import { normaliseScan } from '@/lib/validation'
 
+type Tri = 'yes' | 'no' | 'na'
+
+function TriToggle({ label, value, onChange }: { label: string; value: Tri; onChange: (v: Tri) => void }) {
+  return (
+    <div className="tri">
+      <span style={{ fontSize: 14, color: 'var(--mute)', fontWeight: 500 }}>{label}</span>
+      <div className="seg" role="group" aria-label={label}>
+        {(['yes', 'no', 'na'] as Tri[]).map((opt) => (
+          <button
+            key={opt}
+            type="button"
+            className={opt === 'no' ? 'no' : undefined}
+            aria-pressed={value === opt}
+            onClick={() => onChange(opt)}
+          >
+            {opt === 'yes' ? 'Yes' : opt === 'no' ? 'No' : 'N/A'}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function FillsPage() {
   const [fills, setFills] = useState<any[]>([])
   const [tag, setTag] = useState('')
@@ -12,6 +35,10 @@ export default function FillsPage() {
   const [temp, setTemp] = useState('29')
   const [batch, setBatch] = useState('')
   const [purity, setPurity] = useState('99.5')
+  const [valve, setValve] = useState<Tri>('yes')
+  const [body, setBody] = useState<Tri>('yes')
+  const [labels, setLabels] = useState<Tri>('yes')
+  const [residual, setResidual] = useState<Tri>('yes')
   const [msg, setMsg] = useState<{ level: 'ok' | 'stop'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -45,10 +72,10 @@ export default function FillsPage() {
         actual_pressure_bar: Number(pressure),
         purity_pct: Number(purity),
         batch_lot: batch || null,
-        insp_valve: 'yes',
-        insp_body: 'yes',
-        insp_labels: 'yes',
-        insp_residual: 'yes',
+        insp_valve: valve,
+        insp_body: body,
+        insp_labels: labels,
+        insp_residual: residual,
       })
       if (error) throw new Error(error.message)
       setMsg({ level: 'ok', text: `Fill recorded for ${cleanTag}` })
@@ -68,7 +95,14 @@ export default function FillsPage() {
         <form className="card" onSubmit={submitFill}>
           <h2>Record cylinder fill</h2>
           <label>Cylinder tag ID</label>
-          <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="IMG-000001-9" required />
+          <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="IMG-598801-3" required />
+
+          <label style={{ marginBottom: 6 }}>Pre-fill visual checks</label>
+          <TriToggle label="Valve OK" value={valve} onChange={setValve} />
+          <TriToggle label="Body OK" value={body} onChange={setBody} />
+          <TriToggle label="Labels OK" value={labels} onChange={setLabels} />
+          <TriToggle label="Residual" value={residual} onChange={setResidual} />
+
           <div className="row">
             <div><label>Actual pressure (bar)</label><input type="number" step="0.1" value={pressure} onChange={(e) => setPressure(e.target.value)} required /></div>
             <div><label>Ambient temp (°C)</label><input type="number" step="0.5" value={temp} onChange={(e) => setTemp(e.target.value)} required /></div>
